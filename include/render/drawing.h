@@ -28,7 +28,7 @@ typedef struct
     float anim;
 } Projectile;
 
-#define MAX_PROJECTILES 128
+#define MAX_PROJECTILES 256
 
 #define PAD_TRIANGLE 0
 #define PAD_CIRCLE 1
@@ -62,7 +62,8 @@ typedef enum GameScreen
 	ERROR_SCREEN,
 	ENDING2,
 	ROUTE_SELECT,
-	VIDEOTEST
+	VIDEOTEST,
+	GAME2
 }
 GameScreen;
 

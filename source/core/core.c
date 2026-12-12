@@ -11,7 +11,7 @@ char bad_apple_path[256];
 
 int GRID_W = 16;
 int GRID_H = 16;
-int MINES  = 40;
+int MINES = 40;
 int GRID_ID = 00;
 int mines_count = 0;
 
@@ -566,12 +566,11 @@ void WinCheck()
 			level_minecoins = calculate_score();
 			current_minecoins += level_minecoins;
 			
+			if(enable_12) timer_seconds = 0.0f;
+			
 			if(!free_play)
 			{
-				if(LEVEL==66)
-				{
-					level_time[9] += timer_seconds;
-				}
+				if(LEVEL==66) level_time[9] += timer_seconds;
 				else level_time[LEVEL] = timer_seconds;
 			}
 			else global_minecoins += current_minecoins;
@@ -1024,6 +1023,54 @@ int calculate_rank(float time)
 				if(mistakes >= 6) rank -= 1;
 				if(mistakes >= 11) rank -= 1;
 				if(mistakes >= 16) rank -= 1;
+			}
+			break;
+		}
+		case 4:
+		{
+			if(DIFFICULTY == 0)
+			{
+				if(time > 120.0f) rank -= 1;
+				if(time > 240.0f) rank -= 1;
+				if(time > 360.0f) rank -= 1;
+				if(current_minecoins < 500) rank -= 1;
+				if(current_minecoins < 1000) rank -= 1;
+				if(mistakes >= 1) rank -= 1;
+				if(mistakes >= 2) rank -= 1;
+				if(mistakes >= 3) rank -= 1;
+			}
+			else if(DIFFICULTY == 1)
+			{
+				if(time > 220.0f) rank -= 1;
+				if(time > 440.0f) rank -= 1;
+				if(time > 660.0f) rank -= 1;
+				if(current_minecoins < 750) rank -= 1;
+				if(current_minecoins < 1250) rank -= 1;
+				if(mistakes >= 2) rank -= 1;
+				if(mistakes >= 4) rank -= 1;
+				if(mistakes >= 6) rank -= 1;
+			}
+			else if(DIFFICULTY == 2)
+			{
+				if(time > 450.0f) rank -= 1;
+				if(time > 650.0f) rank -= 1;
+				if(time > 960.0f) rank -= 1;
+				if(current_minecoins < 1000) rank -= 1;
+				if(current_minecoins < 1200) rank -= 1;
+				if(mistakes >= 3) rank -= 1;
+				if(mistakes >= 5) rank -= 1;
+				if(mistakes >= 7) rank -= 1;
+			}
+			else
+			{
+				if(time > 1000.0f) rank -= 1;
+				if(time > 1500.0f) rank -= 1;
+				if(time > 2000.0f) rank -= 1;
+				if(current_minecoins < 1500) rank -= 1;
+				if(current_minecoins < 2000) rank -= 1;
+				if(mistakes >= 4) rank -= 1;
+				if(mistakes >= 6) rank -= 1;
+				if(mistakes >= 7) rank -= 1;
 			}
 			break;
 		}

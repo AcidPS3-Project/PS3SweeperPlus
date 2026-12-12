@@ -24,4 +24,7 @@ You need a machine running Linux. WSL is supported.
 
 1. Board Converter!
 	- This python script converts your `board.png` into `board.txt`, so you can import it in the game!
-2. More tools soon!
+2. Video Converter!
+	- This script converts your `ipnut.mp4` into `video_only.mp4` and `audio_only.mp4`, so you can import it in the game!
+	- (REQUIRES FFMPEG!!!)
+3. More tools soon!

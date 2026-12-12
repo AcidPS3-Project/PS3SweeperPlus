@@ -50,6 +50,7 @@ bool start_video = false;
 
 int temp_tz = 0;
 int temp_t = 0;
+int testscr = 0;
 
 int start_menu = 0;
 int start_game_mus = 0;
@@ -738,13 +739,6 @@ int main(int argc, const char* argv[])
 									if(draw_grid_outlines==0) draw_grid_outlines=1;
 									else draw_grid_outlines=0;
 								}
-								if(paddata.BTN_CROSS && !oldpad.BTN_CROSS)
-								{
-									EPISODE=4;
-									LEVEL=3;
-									LIFES=3;
-									saved_route=0;
-								}
 							}
 							else if(ready_to_click)
 							{
@@ -1209,6 +1203,15 @@ int main(int argc, const char* argv[])
 												LoadFPLevel();
 											}
 										}
+										
+										// if(paddata.BTN_L3 && paddata.BTN_R3)
+										// {
+											// StopAudio();
+											// ready_to_click = 0;
+											// DebugLog("???\n");
+											// PlaySFX(&sfx_gamestart);
+											// FadeInOut(&currentScreen, GAME2);
+										// }
 										
 										if(fp_menu==6 && paddata.BTN_CROSS && !oldpad.BTN_CROSS)
 										{
@@ -2273,7 +2276,7 @@ int main(int argc, const char* argv[])
 										StartSave();
 									}
 									
-									if(EPISODE == 1 && rank_result==0 && !route_weird_unlocked)
+									if(EPISODE == 1 && rank_result<=4 && !route_weird_unlocked)
 									{
 										route_weird_unlocked = true;
 										DebugLog("Weird Route Unlocked!");
@@ -2455,7 +2458,7 @@ int main(int argc, const char* argv[])
 										else
 										{
 											msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
-												"To unlock the PlayStation route, You must uh... wait.", EmptyDialogCallback, NULL, NULL);
+												"To unlock the PlayStation route, You must uh... wait for now.", EmptyDialogCallback, NULL, NULL);
 										}
 										break;
 									}
@@ -2497,7 +2500,20 @@ int main(int argc, const char* argv[])
 							{
 								start_video = false;
 								video_finished = false;
-								if(MP4Player_Init(&vid, "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute.mp4", VIDEO_TEX)) PlayBGM(188, 0);
+								const char* t_video = "";
+								
+								switch(EPISODE)
+								{
+									case 1: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute.mp4"; break;
+									case 2: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute2.mp4"; break;
+									case 3: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute3.mp4"; break;
+									case 4: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute4.mp4"; break;
+									case 5: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute5.mp4"; break;
+									case 6: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute6.mp4"; break;
+									case 7: t_video = "/dev_hdd0/game/MINESWEEP/USRDIR/data/weirdroute7.mp4"; break;
+								}
+								
+								if(MP4Player_Init(&vid, t_video, VIDEO_TEX)) PlayBGM(180+EPISODE, 0);
 								else
 								{
 									DebugLog("Video load failed\n");
@@ -2524,6 +2540,17 @@ int main(int argc, const char* argv[])
 									FadeInOut(&currentScreen, MAP);
 								}
 							}
+							break;
+						}
+						case GAME2:
+						{
+							// if(control_left) MovePlayer(-1, 0);
+							// if(control_right) MovePlayer(1, 0);
+							// if(control_up) MovePlayer(0, -1);
+							// if(control_down) MovePlayer(0, 1);
+							
+							if(paddata.BTN_START && oldpad.BTN_START) GoBackToTitle();
+							
 							break;
 						}
 						default: break;
@@ -2680,7 +2707,8 @@ int main(int argc, const char* argv[])
 			{
 				can_move_xd = 0;
 				disable_control = 0;
-				screen_x = 100;
+				testscr = 0;
+				screen_x = 15;
 				
 				bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan;
 				
@@ -2753,9 +2781,13 @@ int main(int argc, const char* argv[])
 		
 		if(screen_x!=0)
 		{
-			screen_x = -screen_x;
-			if(screen_x>0) screen_x--;
-			else if(screen_x<0) screen_x++;
+			testscr++;
+			if(testscr%2==0) screen_x = -screen_x;
+			if(testscr>100)
+			{
+				testscr = 0;
+				screen_x = 0;
+			}
 		}
 		
 		waitFlip();

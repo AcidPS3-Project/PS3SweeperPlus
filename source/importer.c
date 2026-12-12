@@ -7,7 +7,7 @@
 #include "spu_soundmodule.bin.h"
 
 char global_name[] = "PS3Sweeper+";
-char global_version[] = "v0.5";
+char global_version[] = "v0.51";
 
 int current_bgm = 1;
 int desired_bgm = 1;
@@ -319,7 +319,6 @@ void SplashesInit()
 	splashes_random[splash_count++] = "up up down down left right left right circle cross start.\n     oh wait, it doesnt work";
 	splashes_random[splash_count++] = "why do i stay all night for this";
 	splashes_random[splash_count++] = "I tried making MS+ for PS1 one time. It is pretty ok..";
-	//splashes_random[splash_count++] = "What R2 do? BEEP BEEP BEEP";
 	splashes_random[splash_count++] = "48x36 boards DO NOT GIVE YOU FRAMEDROPS!!!!!!!";
 	splashes_random[splash_count++] = "Now with Full Episode 2!";
 	splashes_random[splash_count++] = "Now with Full Episode 3..?";
@@ -346,8 +345,6 @@ void SplashesInit()
 	splashes_random[splash_count++] = "I dare anyone complete Expert 10 without dying";
 	splashes_random[splash_count++] = "Sweepers gonna sweep";
 	splashes_random[splash_count++] = "Don't forget to feed me with a spoon!";
-	//splashes_random[splash_count++] = "Hi, Xbox Original :)";
-	//splashes_random[splash_count++] = "I wonder what I can do for Mac OS 9 tho...";
 	splashes_random[splash_count++] = "Cutscenes?";
 	splashes_random[splash_count++] = "BUGS. I HATE BUGS!!!!";
 	splashes_random[splash_count++] = "Hate Lesbian Space Princess. Love PS3Sweeper+.";
@@ -356,7 +353,7 @@ void SplashesInit()
 	splashes_random[splash_count++] = "Frozen Nine is related to Touhou Project instead.";
 	splashes_random[splash_count++] = "He's gonna take you back to the past.";
 	splashes_random[splash_count++] = "Does not contain too much if else stuff!";
-	splashes_random[splash_count++] = "He he, GTA VI in a week";
+	splashes_random[splash_count++] = "He he, GTA VI";
 	splashes_random[splash_count++] = "One of the First PS3 games that support Kazakh Language!";
 	splashes_random[splash_count++] = "NaN is coming...";
 	splashes_random[splash_count++] = "TRUST THE PROCESS!";
@@ -397,6 +394,7 @@ void SplashesInit()
 	splashes_random[splash_count++] = "yo i like that new logo animation";
 	splashes_random[splash_count++] = "Actual .mp4 (specific) video support.";
 	splashes_random[splash_count++] = "Now open-sourced!";
+	splashes_random[splash_count++] = "when the";
 	
 	FILE *za = fopen("/dev_hdd0/game/ACIDSTORE/USRDIR/EBOOT.BIN", "rb");
 	if(za!=NULL)
@@ -598,7 +596,14 @@ void init_bgm()
 	
 	bgm[168] = MUS_DIR "lsNaN.ogg";
 	
-	bgm[188] = MUS_DIR "weird/weirdroute.mp3";
+	bgm[181] = MUS_DIR "weird/weirdroute.mp3";
+	bgm[182] = MUS_DIR "weird/weirdroute2.mp3";
+	bgm[183] = MUS_DIR "weird/weirdroute3.mp3";
+	bgm[184] = MUS_DIR "weird/weirdroute4.mp3";
+	bgm[185] = MUS_DIR "weird/weirdroute5.mp3";
+	bgm[186] = MUS_DIR "weird/weirdroute6.mp3";
+	bgm[187] = MUS_DIR "weird/weirdroute7.mp3";
+	
 	bgm[189] = MUS_DIR "bugged_ending.ogg";
 	bgm[190] = MUS_DIR "wind.ogg";
 	bgm[191] = MUS_DIR "untitled.ogg";
@@ -994,8 +999,6 @@ int max(int min, int max)
 
 void PlayBGM(int id, int inf)
 {
-	StopAudio();
-	
 	int temp = 0;
 	
 	if(global_route == 1) temp = 200;
@@ -1074,11 +1077,12 @@ void Load_PNG()
 	pngLoadFromBuffer(logo_bin, logo_bin_size, &spritesheet[22]);
 	pngLoadFromBuffer(tiles_shit_bin, tiles_shit_bin_size, &spritesheet[23]);
 	pngLoadFromBuffer(test_bin, test_bin_size, &spritesheet[24]);
+	pngLoadFromBuffer(uitest_bin, uitest_bin_size, &spritesheet[25]);
+	pngLoadFromBuffer(dialogues_bin, dialogues_bin_size, &spritesheet[26]);
 }
 
 void ReplaceBGM(int music)
 {
-	StopAudio();
 	PlayBGM(50+music, 1);
 }
 

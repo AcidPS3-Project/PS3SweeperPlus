@@ -1549,8 +1549,9 @@ void drawScene()
 					
 					if(EPISODE>3 && EPISODE<7)
 					{
+						DrawSprite(15+(EPISODE-3), anim3, -40, -22, 916, 582, 1152, 960, 2, color);
 						RSX_SetBlendMode(1);
-						DrawSprite(15+(EPISODE-3), anim3, -40, -22, 916, 582, 1152, 960, 1, color);
+						DrawBackground2D(0xffffffff, 1);
 						RSX_SetBlendMode(0);
 					}
 					else DrawSprite(15+EPISODE, anim3, -40, -22, 916, 582, 1152, 960, 1, color);
@@ -1793,8 +1794,8 @@ void drawScene()
 				else if(route_selector==1) txt = "Touhou Route";
 				else if(route_selector==2) txt = "GameBoy Route";
 				else if(route_selector==3) txt = "Weird Route";
-				else if(route_selector==4) txt = "UNKNOWN Route";
-				else txt = "ULTRA ROUTE KILLER";
+				else if(route_selector==4) txt = "PlayStation Route";
+				else txt = "ULTRA-ROUTE-KILLER";
 				
 				DrawTextAligned(0, -40, 876, 12, 1, 0xff0000ff, 1, 28, 32, txt);
 				
@@ -1810,6 +1811,28 @@ void drawScene()
 			case VIDEOTEST:
 			{
 				DrawSprite(RSX_MAX_TEXTURES - 5, 0, -40, -22, 916, 582, 1280, 720, 10, 0xFFFFFFFF);
+				break;
+			}
+			case GAME2:
+			{
+				int x0, y0 = 0;
+				animc = (count_frames / 9) % 8;
+				
+				int scroll_y = count_frames % 32; 
+				
+				for (x0 = -40; x0 < (screen_w * 2) + 99; x0 += 32)
+				{
+					for (y0 = -54 + scroll_y; y0 < (screen_h * 2) + 99; y0 += 32)
+					{
+						DrawSprite(1, anim, x0, y0, 32, 32, 16, 16, 5, 0xffffff88);
+					}
+				}
+				
+				DrawSprite(25, 0, 30, -22, 776, 582, 1440, 1080, -6, 0xFFFFFFFF);
+				DrawRectangle2D(-40, -22, 70, 582, 0x000000ff, -7);
+				DrawRectangle2D(806, -22, 70, 582, 0x000000ff, -7);
+				
+				DrawFString(0, 480, 20, 0xffffffff, 0, 32, "PS3Sweeper+");
 				break;
 			}
 			default: break;

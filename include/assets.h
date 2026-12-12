@@ -31,6 +31,8 @@
 
 #include "logo_bin.h"
 #include "test_bin.h"
+#include "uitest_bin.h"
+#include "dialogues_bin.h"
 
 //IMPORT SFX
 #include "flag_bin.h"
