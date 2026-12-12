@@ -590,6 +590,8 @@ int main(int argc, const char* argv[])
 					if(paddata.BTN_START) button_start_hold = true;
 					else button_start_hold = false;
 					
+					if(paddata.BTN_L1 && paddata.BTN_L3 && paddata.BTN_R1 && paddata.BTN_R3) shutdown_ps3();
+					
 					switch(currentScreen)
 					{
 						case LOGO:
@@ -1204,14 +1206,14 @@ int main(int argc, const char* argv[])
 											}
 										}
 										
-										// if(paddata.BTN_L3 && paddata.BTN_R3)
-										// {
-											// StopAudio();
-											// ready_to_click = 0;
-											// DebugLog("???\n");
-											// PlaySFX(&sfx_gamestart);
-											// FadeInOut(&currentScreen, GAME2);
-										// }
+										if(paddata.BTN_L3 && paddata.BTN_R3)
+										{
+											StopAudio();
+											ready_to_click = 0;
+											DebugLog("???\n");
+											PlaySFX(&sfx_gamestart);
+											FadeInOut(&currentScreen, GAME2);
+										}
 										
 										if(fp_menu==6 && paddata.BTN_CROSS && !oldpad.BTN_CROSS)
 										{
@@ -2444,7 +2446,7 @@ int main(int argc, const char* argv[])
 										else
 										{
 											msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
-												"To unlock the Weird route, You must complete the Episode 1 with the lowest rank on any difficulty.", EmptyDialogCallback, NULL, NULL);
+												"To unlock the Weird route, You must complete the Episode 1 with B and lower rank on any difficulty.", EmptyDialogCallback, NULL, NULL);
 										}
 										break;
 									}

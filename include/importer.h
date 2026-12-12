@@ -268,5 +268,6 @@ float flerp(float x, float y, float amount);
 void DebugLog(const char *format, ...);
 
 int LoadImageA(const char *path, pngData *texture);
+void shutdown_ps3();
 
 #endif

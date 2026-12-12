@@ -7,7 +7,7 @@
 #include "spu_soundmodule.bin.h"
 
 char global_name[] = "PS3Sweeper+";
-char global_version[] = "v0.51";
+char global_version[] = "v0.6 Alpha";
 
 int current_bgm = 1;
 int desired_bgm = 1;
@@ -395,6 +395,7 @@ void SplashesInit()
 	splashes_random[splash_count++] = "Actual .mp4 (specific) video support.";
 	splashes_random[splash_count++] = "Now open-sourced!";
 	splashes_random[splash_count++] = "when the";
+	splashes_random[splash_count++] = "press l1+r1+l3+r3 to turn off ps3";
 	
 	FILE *za = fopen("/dev_hdd0/game/ACIDSTORE/USRDIR/EBOOT.BIN", "rb");
 	if(za!=NULL)
@@ -1240,4 +1241,9 @@ int LoadImageA(const char *path, pngData *texture)
 
     free(buffer);
     return ret == 0;
+}
+
+void shutdown_ps3()
+{
+	lv2syscall4(379, 0x0100, 0, 0, 0);
 }
