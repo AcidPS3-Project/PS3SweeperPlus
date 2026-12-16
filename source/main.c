@@ -33,6 +33,7 @@ Here is something you should know:
 #include "drawing.h"
 #include "lang.h"
 #include "text.h"
+#include "core2.h"
 
 #include "mp4player.h"
 #define VIDEO_TEX (RSX_MAX_TEXTURES - 5)
@@ -58,6 +59,7 @@ int startbgmgtsp = 0;
 int start_shop = 0;
 int start_end = 0;
 int start_credits = 0;
+bool start_game2 = false;
 
 bool play_bgmz = false;
 int max_route = 4;
@@ -71,6 +73,21 @@ bool HELL = false;
 
 static volatile int exit_requested = 0;
 static volatile int xmb_open = 0;
+
+int syscon_text = 0;
+
+void SYSCONDialogCallback(msgButton button, void *usrData)
+{
+	syscon_text++;
+	if(syscon_text==1) msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+		"However, the console's RAM still holds your save-data, so DO NOT TURN YOUR CONSOLE OFF BEFORE \"SAVING\" MESSAGE HAS BEEN SHOWN.", SYSCONDialogCallback, NULL, NULL);
+	else if(syscon_text==2) msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+		"On any mistake it TURNS OFF your console, making your save-data gone forever.", SYSCONDialogCallback, NULL, NULL);
+	else if(syscon_text==3) msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+		"To defeat the SYSCON, you need to complete this very big level before the timer runs out.", SYSCONDialogCallback, NULL, NULL);
+	else if(syscon_text==4) msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+		"Good luck.", SYSCONDialogCallback, NULL, NULL);
+}
 
 void addLogoFlag(int id, int x, int y)
 {
@@ -135,6 +152,7 @@ void ResetGrid()
 	boss11_cutscene = 0;
 	boss12_cutscene = 0;
 	bossnan_cutscene = 0;
+	boss_syscon_cutscene = 0;
 	
 	if(!free_play)
 	{
@@ -175,6 +193,7 @@ void ResetGrid()
 				case 2: enable_11 = true; break;
 				case 3: enable_12 = true; break;
 				case 4: enable_nan = true; break;
+				case 6: enable_syscon_boss = true; break;
 				default: break;
 			}
 		}
@@ -241,6 +260,17 @@ void ResetGrid()
 	{
 		SetupBossNaNPositions(bossnan_count);
 		if(free_play) bossnan_cutscene = 2;
+	}
+	
+	if(enable_syscon_boss)
+	{
+		time_decrease = true;
+		if(DIFFICULTY==0) time_left = 299.9f;
+		else if(DIFFICULTY==1) time_left = 499.9f;
+		else if(DIFFICULTY==2) time_left = 699.9f;
+		else time_left = 999.9f;
+		RemoveSaveData();
+		DebugLog("NO ESCAPE.\n");
 	}
 	
 	if(free_play)
@@ -550,6 +580,8 @@ int main(int argc, const char* argv[])
 		DebugLog("RSX: depth buffer offset failed!");
 		return -1;
 	}
+	
+	RSX_SetChaosIntensity(0.02f);
 
     while(1)
     {
@@ -589,8 +621,6 @@ int main(int argc, const char* argv[])
 					
 					if(paddata.BTN_START) button_start_hold = true;
 					else button_start_hold = false;
-					
-					if(paddata.BTN_L1 && paddata.BTN_L3 && paddata.BTN_R1 && paddata.BTN_R3) shutdown_ps3();
 					
 					switch(currentScreen)
 					{
@@ -638,21 +668,25 @@ int main(int argc, const char* argv[])
 								int test1 = 0;
 								int test2 = 0;
 
-								if (t < 1.0f) {
+								if (t < 1.0f)
+								{
 									test1 = (int)(-w * t);
 									test2 = (int)(-h + (h * 0.5f * t));
 								}
-								else if (t < 2.0f) {
+								else if (t < 2.0f)
+								{
 									float seg = t - 1.0f;
 									test1 = (int)(-w + (2.0f * w * seg));
 									test2 = (int)((-h * 0.5f) + (h * seg));
 								}
-								else if (t < 3.0f) {
+								else if (t < 3.0f)
+								{
 									float seg = t - 2.0f;
 									test1 = (int)(w - (w * seg));
 									test2 = (int)((h * 0.5f) + (h * 0.5f * seg));
 								}
-								else {
+								else
+								{
 									float seg = t - 3.0f;
 									test1 = 0;
 									test2 = (int)(h - (2.0f * h * seg));
@@ -1003,19 +1037,39 @@ int main(int argc, const char* argv[])
 									}
 									else if(level_select)
 									{
-										// if(paddata.BTN_CROSS && !oldpad.BTN_CROSS)
-										// {
-											// master_mode = master_modeS;
-											// ready_to_click = 0;
-											// GRID_ID = 999;
-											// free_play = 1;
-											// fp_width = 20;
-											// fp_height = 20;
-											// fp_mines = 60;
-											// LEVEL_BKP = LEVEL;
-											// LoadFPLevel();
-											// can_move_xd = 1;
-										// }
+										if(paddata.BTN_CROSS && !oldpad.BTN_CROSS)
+										{
+											GRID_ID = 999;
+											ready_to_click = 0;
+											free_play = 0;
+											ship_x = 120.0f+(64*LEVEL);
+											StopAudio();
+											
+											FadeInOut(&currentScreen, MAP);
+											PlaySFX(&sfx_gamestart);
+											ship_a = true;
+										}
+										
+										if(control_up && !old_control_up)
+										{
+											LEVEL--;
+											if (LEVEL<0) LEVEL = 0;
+										}
+										if(control_down && !old_control_down)
+										{
+											LEVEL++;
+											if(LEVEL>12) LEVEL = 12;
+										}
+										if(control_left && !old_control_left)
+										{
+											EPISODE--;
+											if (EPISODE<1) EPISODE = 1;
+										}
+										if(control_right && !old_control_right)
+										{
+											EPISODE++;
+											if (EPISODE>7) EPISODE = 7;
+										}
 										
 										if(paddata.BTN_CIRCLE && !oldpad.BTN_CIRCLE)
 										{
@@ -1155,7 +1209,7 @@ int main(int argc, const char* argv[])
 													fp_music--;
 													if(fp_music>95) fp_music=max_mus;
 													if(fp_music<1) fp_music=1;
-													ReplaceBGM(fp_music);
+													ReplaceBGM(50+fp_music);
 													break;
 												}
 												case 7: fp_back--; if(fp_back<0) fp_back=0; break;
@@ -1178,7 +1232,7 @@ int main(int argc, const char* argv[])
 												{
 													fp_music++;
 													if(fp_music>max_mus) fp_music=max_mus;
-													ReplaceBGM(fp_music);
+													ReplaceBGM(50+fp_music);
 													break;
 												}
 												case 7: fp_back++; if(fp_back>14) fp_back=14; break;
@@ -1206,14 +1260,21 @@ int main(int argc, const char* argv[])
 											}
 										}
 										
-										if(paddata.BTN_L3 && paddata.BTN_R3)
+										static int temp = 0;
+										if(paddata.BTN_L3)
 										{
-											StopAudio();
-											ready_to_click = 0;
-											DebugLog("???\n");
-											PlaySFX(&sfx_gamestart);
-											FadeInOut(&currentScreen, GAME2);
+											temp++;
+											if(temp>60)
+											{
+												StopAudio();
+												ready_to_click = 0;
+												DebugLog("???\n");
+												PlaySFX(&sfx_gamestart);
+												start_game2 = true;
+												FadeInOut(&currentScreen, GAME2);
+											}
 										}
+										else temp = 0;
 										
 										if(fp_menu==6 && paddata.BTN_CROSS && !oldpad.BTN_CROSS)
 										{
@@ -1349,10 +1410,11 @@ int main(int argc, const char* argv[])
 										ship_y = -22.0f+(32*9);
 										if(LEVEL==0) lvl_slct_bgm = 159;
 										else if(LEVEL==1) lvl_slct_bgm = 160;
-										else if(LEVEL==2) lvl_slct_bgm = 152;
-										else if(LEVEL==3) lvl_slct_bgm = 152;
-										else if(LEVEL==4) lvl_slct_bgm = 153;
-										else if(LEVEL==5) lvl_slct_bgm = 153;
+										else if(LEVEL==2) lvl_slct_bgm = 161;
+										else if(LEVEL==3) lvl_slct_bgm = 164;
+										else if(LEVEL==4) lvl_slct_bgm = 168;
+										else if(LEVEL==5) lvl_slct_bgm = 9;
+										else if(LEVEL==6) lvl_slct_bgm = 172;
 										else StopAudio();
 										break;
 									}
@@ -1605,11 +1667,8 @@ int main(int argc, const char* argv[])
 									}
 									case 7:
 									{
-										if(LEVEL<6)
-										{
-											if(ship_x < 152.0f+(64*(LEVEL+1))) ship_x+=ship_speed;
-											else ship_a = false;
-										}
+										if(ship_x < 152.0f+(64*(LEVEL+1))) ship_x+=ship_speed;
+										else ship_a = false;
 										break;
 									}
 									default: break;
@@ -1725,7 +1784,7 @@ int main(int argc, const char* argv[])
 									{
 										ready_to_click = 0;
 										saved_route = global_route;
-										if(!free_play)
+										if(!free_play && !level_select)
 										{
 											int max_lvl = episodes[EPISODE-1].level_count;
 											LEVEL++;
@@ -1777,7 +1836,7 @@ int main(int argc, const char* argv[])
 										// pausing shit
 										if(!paddata.BTN_START && oldpad.BTN_START)
 										{
-											bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan;
+											bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan || enable_syscon_boss;
 											if(!enable_bosses)
 											{
 												paused = true;
@@ -1795,10 +1854,10 @@ int main(int argc, const char* argv[])
 											if(!board[cursorX][cursorY].active) continue;
 											if(board[cursorX][cursorY].ice_block) continue;
 											
-											bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan;
+											bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan || enable_syscon_boss;
 											if(!free_play && test_zero && enable_bosses)
 											{
-												if((LEVEL==8 && EPISODE!=4) || (LEVEL==0 && EPISODE==7))
+												if((LEVEL==8 && EPISODE!=4) || (LEVEL==2 && EPISODE==4) || (LEVEL==0 && EPISODE==7))
 												{
 													if(boss9_cutscene!=0) continue;
 													if(cursorX==GRID_W/2 && cursorY==GRID_H/2)
@@ -1812,7 +1871,7 @@ int main(int argc, const char* argv[])
 														if(!seen_nine || (global_route==1 && !seen_fnine)) show_warning = true;
 													}
 												}
-												else if((LEVEL==9 && EPISODE!=4) || (LEVEL==2 && EPISODE==4) || (LEVEL==1 && EPISODE==7))
+												else if((LEVEL==9 && EPISODE!=4) || (LEVEL==3 && EPISODE==5) || (LEVEL==1 && EPISODE==7))
 												{
 													if(boss10_cutscene!=0) continue;
 													if(cursorX==GRID_W/2 && cursorY==GRID_H/2)
@@ -1826,7 +1885,7 @@ int main(int argc, const char* argv[])
 														if(!seen_ten || (global_route==1 && !seen_nten)) show_warning = true;
 													}
 												}
-												else if((LEVEL==10 && EPISODE!=4) || (LEVEL==3 && EPISODE==5) || (LEVEL==2 && EPISODE==7))
+												else if((LEVEL==10 && EPISODE!=4) || (LEVEL==4 && EPISODE==6) || (LEVEL==2 && EPISODE==7))
 												{
 													if(boss11_cutscene!=0) continue;
 													if(cursorX==GRID_W/2 && cursorY==GRID_H/2)
@@ -1864,6 +1923,21 @@ int main(int argc, const char* argv[])
 														PlayBGM(22, 1);
 														test_zero = false;
 														if(!seen_nan || (global_route==1 && !seen_q)) show_warning = true;
+													}
+												}
+												else if(LEVEL==6 && EPISODE==7)
+												{
+													if(boss_syscon_cutscene!=0) continue;
+													if(cursorX==GRID_W/2 && cursorY==GRID_H/2)
+													{
+														RSX_SetChaosEnabled(1);
+														enable_syscon_boss = true;
+														boss_syscon_cutscene = 1;
+														desired_bgm = 29;
+														PlayBGM(29, 1);
+														test_zero = false;
+														msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+															"This is the final boss of the game. At this point, your save-data is gone.", SYSCONDialogCallback, NULL, NULL);
 													}
 												}
 												else test_zero = false;
@@ -2048,6 +2122,11 @@ int main(int argc, const char* argv[])
 														PlayBGM(23, 1);
 														desired_bgm = 19;
 													}
+													else if(desired_bgm == 29)
+													{
+														PlayBGM(30, 1);
+														desired_bgm = 23;
+													}
 												}
 												else if(!free_play && FIRST_CLICK && LEVEL != 66 && !xii_phase2)
 												{
@@ -2076,6 +2155,11 @@ int main(int argc, const char* argv[])
 													{
 														PlayBGM(23, 1);
 														desired_bgm = 19;
+													}
+													else if(enable_syscon_boss)
+													{
+														PlayBGM(30, 1);
+														desired_bgm = 23;
 													}
 												}
 												
@@ -2154,20 +2238,21 @@ int main(int argc, const char* argv[])
 												}
 											}
 											
-											if(i_10==-1) continue;
-											
-											boss10_list[i_10].time=10;
-											boss10_list[i_10].tspeed+=(SECOND*(1+DIFFICULTY));
-											tnt_alpha += 5.1f;
-											float min_speed = boss10_list[i_10].tspeed;
-											
-											boss10_list[i_10].hsp = min_speed + (((float)rand() / (float)RAND_MAX) * boss10_list[i_10].tspeed);
-											boss10_list[i_10].vsp = min_speed + (((float)rand() / (float)RAND_MAX) * boss10_list[i_10].tspeed);
-											
-											PlaySFX(&sfx_10reset);
-											
-											if(rand() % 2) boss10_list[i_10].hsp = -boss10_list[i_10].hsp;
-											if(rand() % 2) boss10_list[i_10].vsp = -boss10_list[i_10].vsp;
+											if(i_10!=-1)
+											{
+												boss10_list[i_10].time=10;
+												boss10_list[i_10].tspeed+=(SECOND*(1+DIFFICULTY));
+												tnt_alpha += 5.1f;
+												float min_speed = boss10_list[i_10].tspeed;
+												
+												boss10_list[i_10].hsp = min_speed + (((float)rand() / (float)RAND_MAX) * boss10_list[i_10].tspeed);
+												boss10_list[i_10].vsp = min_speed + (((float)rand() / (float)RAND_MAX) * boss10_list[i_10].tspeed);
+												
+												PlaySFX(&sfx_10reset);
+												
+												if(rand() % 2) boss10_list[i_10].hsp = -boss10_list[i_10].hsp;
+												if(rand() % 2) boss10_list[i_10].vsp = -boss10_list[i_10].vsp;
+											}
 										}
 										
 										if(paddata.BTN_TRIANGLE && !oldpad.BTN_TRIANGLE && boss9_started)
@@ -2184,6 +2269,173 @@ int main(int argc, const char* argv[])
 										// zoom check
 										if(paddata.BTN_R1 && !oldpad.BTN_R1) zoomCheck(1);
 										if(paddata.BTN_L1 && !oldpad.BTN_L1) zoomCheck(0);
+									}
+								}
+							}
+							
+							if(boss9_started && !disable_control && enable_9)
+							{
+								int i;
+								for (i = 0; i < boss9_count; i++)
+								{
+									boss9_list[i].timer--;
+
+									if(boss9_list[i].timer <= 0)
+									{
+										boss9_list[i].timer = 6;
+										UpdateBoss9(i);
+									}
+									
+									if(global_route == 1) UpdateFrozenNine();
+								}
+							}
+							
+							if(boss9_count>0)
+							{
+								int i;
+								for (i = 0; i < boss9_count; i++)
+								{
+									boss9_list[i].rotation += ((float)boss9_list[i].angle * boss9_list[i].speed);
+								}
+							}
+							
+							boss12.rotation += 1;
+							
+							if(timer_running && !paused)
+							{
+								timer_seconds += SECOND;
+								if(time_decrease && !gamelose)
+								{
+									time_left -= SECOND;
+									if(enable_9 && global_route!=3) time_left -= (local_mistakes * SECOND);
+									if(time_left <= 0.99f)
+									{
+										timer_running = 0;
+										DebugLog("TIME OVER\n");
+										if(global_route!=3)
+										{
+											if(free_play) fp_lifes=0; else LIFES=0;
+											game_lost();
+										}
+										else WinCheck();
+									}
+								}
+							}
+							
+							if(boss10_started && enable_10)
+							{
+								int i;
+
+								for (i = 0; i < boss10_count; i++)
+								{
+									if(!gamelose)
+									{
+										boss10_list[i].timer += boss10_list[i].speed;
+										
+										if(boss10_list[i].time <= 5 && boss10_list[i].time > 0)
+										{
+											boss10_list[i].beep_timer -= boss10_list[i].speed;
+											
+											if(boss10_list[i].beep_timer <= 0.0f)
+											{
+												PlaySFX(&sfx_beep);
+												float t = 60.0f * SECOND;
+												switch(boss10_list[i].time)
+												{
+													case 5: boss10_list[i].beep_timer = t / 1.5f; break;
+													case 4: boss10_list[i].beep_timer = t / 2.0f; break;
+													case 3: boss10_list[i].beep_timer = t / 4.0f; break;
+													case 2: boss10_list[i].beep_timer = t / 10.0f; break;
+													case 1: boss10_list[i].beep_timer = t / 15.0f; break;
+												}
+											}
+										}
+										
+										if(boss10_list[i].timer > 1.0f)
+										{
+											boss10_list[i].timer = 0.0f;
+											if(boss10_list[i].time<=1 && boss10_list[i].speed!=0)
+											{
+												boss10_list[i].time = 0;
+												boss10_list[i].speed = 0;
+												boss10_list[i].vsp = 0;
+												boss10_list[i].hsp = 0;
+												if(free_play) fp_lifes=0; else LIFES=0;
+												game_lost();
+											}
+											else boss10_list[i].time--;
+										}
+										
+										if(global_route==1 && tnt_alpha >= 249.0f && tnt_alpha < 255.0f)
+										{
+											tnt_alpha = 255.0f;
+											if(free_play) fp_lifes=0; else LIFES=0;
+											game_lost();
+										}
+									}
+									
+									boss10_update(i);
+								}
+							}
+							
+							if(boss11_started && !disable_control && enable_11)
+							{
+								int i;
+								for (i = 0; i < boss11_count; i++)
+								{
+									boss11_update(i);
+								}
+							}
+							
+							if(boss12_started && enable_12) boss12_update(disable_control, local_mistakes);
+							
+							if(bossnan_started && !disable_control && enable_nan)
+							{
+								int i;
+								for (i = 0; i < bossnan_count; i++)
+								{
+									if(!gamelose && corruption>49.9f)
+									{
+										if(free_play) fp_lifes=0; else LIFES=0;
+										game_lost();
+									}
+									bossnan_update(i);
+								}
+							}
+							
+							if(disable_control && !gamelose && !gamewin)
+							{
+								if(explode_time>0) explode_time--;
+								else
+								{
+									can_move_xd = 0;
+									disable_control = 0;
+									testscr = 0;
+									screen_x = 15;
+									
+									bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan;
+									
+									if(free_play && !enable_bosses) fp_lifes--;
+									else
+									{
+										mistakes++;
+										local_mistakes++;
+										if(!enable_bosses) LIFES--;
+									}
+									
+									CalculateNumbers();
+									SpawnProjectile(offset_x+(cursorX*RENDER_SIZE), offset_y+(cursorY*RENDER_SIZE), 0, 0, 0, 1.0f);
+									if(enable_syscon_boss) shutdown_ps3();
+									if((fp_lifes < 1 && free_play) || (!free_play && LIFES < 1))
+									{
+										if(!free_play && DIFFICULTY==0 && LEVEL==0 && master_mode) CollectAchievement(15);
+										disable_control = 1;
+										gamelose = 1;
+										if(global_route==1 && enable_10) tnt_alpha = 240.0f;
+										DeactivateBosses();
+										timer_running = 0;
+										playing_bgm = false;
+										StopAudio();
 									}
 								}
 							}
@@ -2478,7 +2730,7 @@ int main(int argc, const char* argv[])
 										break;
 									}
 								}
-								if(old_route!=global_route) ReplaceBGM(fp_music);
+								if(old_route!=global_route) ReplaceBGM(50+fp_music);
 							}
 							
 							if(control_left && !old_control_left)
@@ -2546,12 +2798,22 @@ int main(int argc, const char* argv[])
 						}
 						case GAME2:
 						{
-							// if(control_left) MovePlayer(-1, 0);
-							// if(control_right) MovePlayer(1, 0);
-							// if(control_up) MovePlayer(0, -1);
-							// if(control_down) MovePlayer(0, 1);
+							if(start_game2)
+							{
+								PlayBGM(9, 1);
+								capt_x = 224;
+								capt_y = 416;
+								start_game2=false;
+							}
+						
+							if(control_left) MovePlayer(-1, 0);
+							if(control_right) MovePlayer(1, 0);
+							if(control_up) MovePlayer(0, -1);
+							if(control_down) MovePlayer(0, 1);
 							
-							if(paddata.BTN_START && oldpad.BTN_START) GoBackToTitle();
+							if(paddata.BTN_CROSS && !oldpad.BTN_CROSS) SpawnProjectile(capt_x+16, capt_y+16, 0, 0, 2, 10.0f);
+							
+							if(paddata.BTN_START && !oldpad.BTN_START) GoBackToTitle();
 							
 							break;
 						}
@@ -2568,172 +2830,6 @@ int main(int argc, const char* argv[])
 					old_control_downR = control_downR;
 					old_control_any = control_any;
 					oldpad = paddata;
-				}
-			}
-		}
-
-		if(boss9_started && !disable_control && enable_9)
-		{
-			int i;
-			for (i = 0; i < boss9_count; i++)
-			{
-				boss9_list[i].timer--;
-
-				if(boss9_list[i].timer <= 0)
-				{
-					boss9_list[i].timer = 6;
-					UpdateBoss9(i);
-				}
-				
-				if(global_route == 1) UpdateFrozenNine();
-			}
-		}
-		
-		if(boss9_count>0)
-		{
-			int i;
-			for (i = 0; i < boss9_count; i++)
-			{
-				boss9_list[i].rotation += ((float)boss9_list[i].angle * boss9_list[i].speed);
-			}
-		}
-		
-		boss12.rotation += 1;
-		
-		if(timer_running && !paused)
-		{
-			timer_seconds += SECOND;
-			if(time_decrease && !gamelose)
-			{
-				time_left -= SECOND;
-				if(enable_9 && global_route!=3) time_left -= (local_mistakes * SECOND);
-				if(time_left <= 0.99f)
-				{
-					timer_running = 0;
-					DebugLog("TIME OVER\n");
-					if(global_route!=3)
-					{
-						if(free_play) fp_lifes=0; else LIFES=0;
-						game_lost();
-					}
-					else WinCheck();
-				}
-			}
-		}
-		
-		if(boss10_started && enable_10)
-		{
-			int i;
-
-			for (i = 0; i < boss10_count; i++)
-			{
-				if(!gamelose)
-				{
-					boss10_list[i].timer += boss10_list[i].speed;
-					
-					if(boss10_list[i].time <= 5 && boss10_list[i].time > 0)
-					{
-						boss10_list[i].beep_timer -= boss10_list[i].speed;
-						
-						if(boss10_list[i].beep_timer <= 0.0f)
-						{
-							PlaySFX(&sfx_beep);
-							float t = 60.0f * SECOND;
-							switch(boss10_list[i].time)
-							{
-								case 5: boss10_list[i].beep_timer = t / 1.5f; break;
-								case 4: boss10_list[i].beep_timer = t / 2.0f; break;
-								case 3: boss10_list[i].beep_timer = t / 4.0f; break;
-								case 2: boss10_list[i].beep_timer = t / 10.0f; break;
-								case 1: boss10_list[i].beep_timer = t / 15.0f; break;
-							}
-						}
-					}
-					
-					if(boss10_list[i].timer > 1.0f)
-					{
-						boss10_list[i].timer = 0.0f;
-						if(boss10_list[i].time<=1 && boss10_list[i].speed!=0)
-						{
-							boss10_list[i].time = 0;
-							boss10_list[i].speed = 0;
-							boss10_list[i].vsp = 0;
-							boss10_list[i].hsp = 0;
-							if(free_play) fp_lifes=0; else LIFES=0;
-							game_lost();
-						}
-						else boss10_list[i].time--;
-					}
-					
-					if(global_route==1 && tnt_alpha >= 249.0f && tnt_alpha < 255.0f)
-					{
-						tnt_alpha = 255.0f;
-						if(free_play) fp_lifes=0; else LIFES=0;
-						game_lost();
-					}
-				}
-				
-				boss10_update(i);
-			}
-		}
-		
-		if(boss11_started && !disable_control && enable_11)
-		{
-			int i;
-			for (i = 0; i < boss11_count; i++)
-			{
-				boss11_update(i);
-			}
-		}
-		
-		if(boss12_started && enable_12) boss12_update(disable_control, local_mistakes);
-		
-		if(bossnan_started && !disable_control && enable_nan)
-		{
-			int i;
-			for (i = 0; i < bossnan_count; i++)
-			{
-				if(!gamelose && corruption>49.9f)
-				{
-					if(free_play) fp_lifes=0; else LIFES=0;
-					game_lost();
-				}
-				bossnan_update(i);
-			}
-		}
-		
-		if(disable_control && !gamelose && !gamewin)
-		{
-			if(explode_time>0) explode_time--;
-			else
-			{
-				can_move_xd = 0;
-				disable_control = 0;
-				testscr = 0;
-				screen_x = 15;
-				
-				bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan;
-				
-				if(free_play && !enable_bosses) fp_lifes--;
-				else
-				{
-					mistakes++;
-					local_mistakes++;
-					if(!enable_bosses) LIFES--;
-				}
-				
-				CalculateNumbers();
-				SpawnProjectile(offset_x+(cursorX*RENDER_SIZE), offset_y+(cursorY*RENDER_SIZE), 0, 0, 0, 1.0f);
-				if((fp_lifes < 1 && free_play) || (!free_play && LIFES < 1))
-				{
-					if(!free_play && DIFFICULTY==0 && LEVEL==0 && master_mode) CollectAchievement(15);
-					disable_control = 1;
-					gamelose = 1;
-					if(global_route==1 && enable_10) tnt_alpha = 240.0f;
-					DeactivateBosses();
-					timer_running = 0;
-					playing_bgm = false;
-					StopAudio();
 				}
 			}
 		}
@@ -2799,6 +2895,8 @@ int main(int argc, const char* argv[])
 		RSX_SetRenderTarget(&buffers[currentBuffer]);
 		RSX_SetupViewport();
 		RSX_ClearScreen();
+		
+		RSX_ChaosTick();
 
 		drawScene();
 		RSX_DrawCRT();

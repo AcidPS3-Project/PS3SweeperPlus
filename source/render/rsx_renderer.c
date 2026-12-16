@@ -130,6 +130,81 @@ static const u32 GB_PALETTE[4] =
 
 void RSX_SetGameBoyEnabled(int on) { gb_enabled = on; }
 
+/* --- Chaos mode (Null-boss-fight style screen chaos) ---
+ * When enabled, every quad/tri that goes through RSX_EmitVerts gets:
+ *   - a jittered position (growing with intensity)
+ *   - a strobing/randomized vertex color
+ *   - occasional UV glitches (mirrored/offset sampling)
+ *   - occasional blend-mode flips (inverted colors)
+ * plus a global screen-shake offset advanced once per frame by
+ * RSX_ChaosTick(). It stacks fine with gb_enabled and CRT. */
+static int   chaos_enabled   = 0;
+static float chaos_intensity = 1.0f;   /* 0 = off, 1 = full "boss fight" chaos */
+static u32   chaos_seed      = 0x9e3779b9u;
+static float chaos_shake_x   = 0.0f;
+static float chaos_shake_y   = 0.0f;
+
+void RSX_SetChaosEnabled(int on)        { chaos_enabled = on; }
+void RSX_SetChaosIntensity(float t)     { chaos_intensity = t < 0 ? 0 : t > 1 ? 1 : t; }
+int  RSX_GetChaosEnabled(void)          { return chaos_enabled; }
+
+/* xorshift32 — fast, deterministic, no external dependency */
+static u32 RSX_ChaosRand(void)
+{
+    chaos_seed ^= chaos_seed << 13;
+    chaos_seed ^= chaos_seed >> 17;
+    chaos_seed ^= chaos_seed << 5;
+    return chaos_seed;
+}
+
+static float RSX_ChaosRandF(float lo, float hi)
+{
+    float t = (RSX_ChaosRand() & 0xFFFFFF) / (float)0xFFFFFF;
+    return lo + t * (hi - lo);
+}
+
+/* Call this once per frame (before you draw) while chaos is on — it
+ * advances the screen-shake offset so the whole frame "rattles". */
+void RSX_ChaosTick(void)
+{
+    if (!chaos_enabled) { chaos_shake_x = chaos_shake_y = 0.0f; return; }
+    float mag = 0.03f * chaos_intensity; /* NDC units, ~ a few % of screen */
+    chaos_shake_x = RSX_ChaosRandF(-mag, mag);
+    chaos_shake_y = RSX_ChaosRandF(-mag, mag);
+}
+
+/* Mutates one already-built vertex run in place. Called from inside
+ * RSX_EmitVerts, after gb mapping, before the draw gets queued. */
+static void RSX_ApplyChaos(RSX_Vertex *v, int count)
+{
+    float jitter = 0.02f * chaos_intensity;
+    int uv_glitch  = RSX_ChaosRandF(0.0f, 1.0f) < (0.20f * chaos_intensity);
+    int flip_color = RSX_ChaosRandF(0.0f, 1.0f) < (0.35f * chaos_intensity);
+    float hue_r = RSX_ChaosRandF(0.2f, 1.0f);
+    float hue_g = RSX_ChaosRandF(0.2f, 1.0f);
+    float hue_b = RSX_ChaosRandF(0.2f, 1.0f);
+    int k;
+
+    for (k = 0; k < count; k++)
+    {
+        v[k].x += chaos_shake_x + RSX_ChaosRandF(-jitter, jitter);
+        v[k].y += chaos_shake_y + RSX_ChaosRandF(-jitter, jitter);
+
+        if (flip_color)
+        {
+            /* strobe toward a random saturated color, keep source alpha */
+            v[k].r = hue_r; v[k].g = hue_g; v[k].b = hue_b;
+        }
+
+        if (uv_glitch)
+        {
+            /* mirror/offset the sampling to get a torn/scrolling look */
+            v[k].u = 1.0f - v[k].u + RSX_ChaosRandF(-0.05f, 0.05f);
+            v[k].v = v[k].v + RSX_ChaosRandF(-0.05f, 0.05f);
+        }
+    }
+}
+
 void RSX_SetLayer(float l) { cur_layer = -l; }
 
 static int cmp_draw(const void *a, const void *b)
@@ -687,6 +762,14 @@ static void RSX_EmitVerts(int texture_id, const RSX_Vertex *verts, int count)
         }
     }
     else memcpy(d->v, verts, sizeof(RSX_Vertex) * count);
+
+    if (chaos_enabled)
+    {
+        RSX_ApplyChaos(d->v, count);
+        /* occasionally invert this one draw's blend for a strobe-glitch hit */
+        if (RSX_ChaosRandF(0.0f, 1.0f) < (0.10f * chaos_intensity))
+            d->blend = 1;
+    }
 	
 	if (draw_n > 0 && d->layer < draw_q[draw_n - 1].layer) sorted_ok = 0;
     draw_n++;

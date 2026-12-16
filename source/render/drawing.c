@@ -6,6 +6,7 @@
 #include "asimov_ttf_bin.h"
 
 #include "level_data.h"
+#include "core2.h"
 
 #include "rsx_renderer.h"
 #include "camera/ps_eye.h"
@@ -84,7 +85,12 @@ void DrawProjectiles()
 			case 1:
 			{
 				float S = RENDERING_PIXELS / 2;
-				DrawSpriteUI(2, p->x - S, p->y - S, 768, 0, 858, 90, 1024, 1024, S*3, S*3, -5, 0xFFFFFFFF);
+				DrawSpriteUI(2, p->x - S, p->y - S, 768, 0, 858, 90, 1024, 1024, S*2, S*2, -5, 0xFFFFFFFF);
+			}
+			case 2:
+			{
+				float S = RENDERING_PIXELS / 4;
+				DrawSpriteUI(2, p->x - S, p->y - S, 768, 0, 858, 90, 1024, 1024, S*2, S*2, -5, 0xFFFFFFFF);
 			}
 			default: break;
 		}
@@ -106,7 +112,7 @@ bool ProjectileOnCursor(float px, float py)
     float cx = offset_x + cursorX * RENDER_SIZE;
     float cy = offset_y + cursorY * RENDER_SIZE;
 
-    return px >= cx && px <  cx + RENDER_SIZE && py >= cy && py <  cy + RENDER_SIZE;
+    return px >= cx && px <  cx + RENDER_SIZE && py >= cy && py < cy + RENDER_SIZE;
 }
 
 void UpdateBossTriangles()
@@ -466,14 +472,14 @@ int getCaptainState(int anim_z, int anim1_z, int anim2_z)
 					}
 					else if(disable_control)
 					{
-						if(cursor<left) the_state = 109;
-						else if(cursor>right) the_state = 107;
+						if(cursor<left) the_state = 107;
+						else if(cursor>right) the_state = 109;
 						else the_state = 181;
 					}
 					else
 					{
-						if(cursor<left) the_state = 133;
-						else if(cursor>right) the_state = 131;
+						if(cursor<left) the_state = 131;
+						else if(cursor>right) the_state = 133;
 						else the_state = 132;
 						
 						if(button_x_hold) the_state+=24;
@@ -1071,8 +1077,9 @@ void drawScene()
 				// DrawButton(ui_x, ze_y+418-zcs_y, PAD_START, 0);
 				// DrawFString(0, ui_x+36, ze_y+418-zcs_y, 0xffffffff, 0, 32, langStr[188]);
 				
-				DrawFString(0, ze_x+zls_x, ze_y+4, 0xffffffff, 0, 32, langStr[187]);
-				DrawFString(0, ze_x+zls_x+333, ze_y+333, 0xffffffff, 0, 32, "WORK IN PROGRESS");
+				DrawFString(0, ze_x+zls_x, ze_y+4, 0xffffffff, 0, 32, "%s (W.I.P.)", langStr[187]);
+				DrawFString(0, ze_x+zls_x+300, ze_y+300, 0xffffffff, 0, 32, "UP/DOWN - LEVEL\nLEFT/RIGHT - EPISODE");
+				DrawFString(0, ze_x+zls_x+300, ze_y+366, 0xffffffff, 0, 32, "%d-%d", EPISODE, (LEVEL+1));
 				
 				int testpp = 24;
 				if(master_modeS) testpp = 0;
@@ -1137,13 +1144,29 @@ void drawScene()
 				}
 				else if(EPISODE==3)
 				{
-					if(global_route==1) name_test = 170;
+					if(global_route==1) name_test = 160;
+					else if(global_route==3) name_test = 190;
 					else name_test = 140;
 				}
 				else if(EPISODE==4)
 				{
 					if(global_route==1) name_test = 156;
 					else name_test = 136;
+				}
+				else if(EPISODE==5)
+				{
+					if(global_route==1) name_test = 156;
+					else name_test = 201;
+				}
+				else if(EPISODE==6)
+				{
+					if(global_route==1) name_test = 156;
+					else name_test = 206;
+				}
+				else
+				{
+					if(global_route==1) name_test = 156;
+					else name_test = 212;
 				}
 				
 				if(ten_arena<=160*4)
@@ -1288,6 +1311,7 @@ void drawScene()
 				int the_timer = (int)timer_seconds;
 				
 				if(enable_9 && boss9_cutscene!=0) the_timer = (int)time_left;
+				if(enable_syscon_boss && boss_syscon_cutscene!=0) the_timer = (int)time_left;
 				
 				if(the_timer>998) the_timer=999;
 				if(the_timer<0) the_timer=0;
@@ -1829,6 +1853,8 @@ void drawScene()
 				}
 				
 				DrawSprite(25, 0, 30, -22, 776, 582, 1440, 1080, -6, 0xFFFFFFFF);
+				DrawSprite(global_route_tex, 178+anim1, capt_x, capt_y, 32, 32, 16, 16, 3, color);
+				
 				DrawRectangle2D(-40, -22, 70, 582, 0x000000ff, -7);
 				DrawRectangle2D(806, -22, 70, 582, 0x000000ff, -7);
 				
@@ -1854,7 +1880,7 @@ void drawScene()
 	}
 	
 	SetFontSize(28, 32);
-	if(save_running) DrawTextAligned(0, 550, 848, 512, 2, 0xffffffff, 0, 14, 32, langStr[1]);
+	if(save_running && !hide_saving) DrawTextAligned(0, 550, 848, 512, 2, 0xffffffff, 0, 14, 32, langStr[1]);
 	
 	DrawProjectiles();
 	DrawFade();
@@ -2041,6 +2067,7 @@ void UpdateProjectiles(float dt)
 			p->x += p->vx * dt * 20*t;
 			p->y += p->vy * dt * 20*t;
 		}
+		else if(p->type == 2) p->y -= dt*20*4;
 		else
 		{
 			p->x += p->vx * dt;
@@ -2050,7 +2077,7 @@ void UpdateProjectiles(float dt)
         p->lifetime -= dt;
 		
 		if(p->type == 0) p->anim += 0.41f;
-		else
+		else if(p->type == 1)
 		{
 			if(ProjectileOnCursor(projectiles[i].x, projectiles[i].y))
 			{

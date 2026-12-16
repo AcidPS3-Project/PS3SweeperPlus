@@ -96,4 +96,9 @@ void RSX_UnloadTextureSafe(int id);
  * Returns 0 and sets *out_offset = 0 if the slot is not loaded. */
 int  RSX_GetTextureRSXOffset(int id, u32 *out_offset);
 
+void RSX_SetChaosEnabled(int on);
+void RSX_SetChaosIntensity(float t);
+int  RSX_GetChaosEnabled(void);
+void RSX_ChaosTick(void);
+
 #endif

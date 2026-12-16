@@ -535,6 +535,14 @@ void init_bgm()
 	
 	bgm[25] = MUS_DIR "dualshock.ogg";
 	
+	// 26 and 27 are reserved
+	// 28 is too, apparently.
+	
+	bgm[29] = MUS_DIR "boss_syscon_intro.ogg";
+	bgm_start[29] = 46280;
+	bgm_end[29] = 60000;
+	bgm[30] = MUS_DIR "boss_syscon.ogg";
+	
 	bgm[51] = MUS_DIR "Ags1.mp3";
 	bgm[52] = MUS_DIR "Ags2.mp3";
 	bgm[53] = MUS_DIR "Ags3.mp3";
@@ -577,6 +585,8 @@ void init_bgm()
 	bgm[118] = MUS_DIR "wins3m.ogg";
 	bgm[119] = MUS_DIR "bossnan_win.ogg";
 	
+	bgm[123] = MUS_DIR "boss_syscon_win.ogg";
+	
 	bgm[151] = MUS_DIR "ls1.mp3";
 	bgm[152] = MUS_DIR "ls2.mp3";
 	bgm[153] = MUS_DIR "ls3.mp3";
@@ -596,6 +606,10 @@ void init_bgm()
 	bgm[164] = MUS_DIR "ls12.ogg";
 	
 	bgm[168] = MUS_DIR "lsNaN.ogg";
+	
+	// 169 and 170 are reserved
+	// 171 is too, apparently.
+	bgm[172] = MUS_DIR "lsSYS.ogg";
 	
 	bgm[181] = MUS_DIR "weird/weirdroute.mp3";
 	bgm[182] = MUS_DIR "weird/weirdroute2.mp3";
@@ -1084,7 +1098,7 @@ void Load_PNG()
 
 void ReplaceBGM(int music)
 {
-	PlayBGM(50+music, 1);
+	PlayBGM(music, 1);
 }
 
 bool FindMusic(const char *base, char *out_path)

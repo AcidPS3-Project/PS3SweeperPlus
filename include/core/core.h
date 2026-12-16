@@ -101,6 +101,10 @@ extern bool enable_11;
 extern bool enable_12;
 extern bool enable_nan;
 
+extern bool enable_syscon_boss;
+extern bool boss_syscon_started;
+extern int boss_syscon_cutscene;
+
 void game_lost();
 void GenerateBoard();
 void CalculateNumbers();

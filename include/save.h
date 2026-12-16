@@ -105,4 +105,7 @@ void load_file_cb(sysSaveCallbackResult *result, sysSaveFileIn *in, sysSaveFileO
 int StartSave(void);
 int StartLoad(void);
 
+extern bool hide_saving;
+void RemoveSaveData();
+
 #endif

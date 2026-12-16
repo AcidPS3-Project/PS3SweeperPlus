@@ -227,6 +227,41 @@ void LangInit()
 			langStr[187] = "Level select";
 			langStr[188] = "Enter shop";
 			
+			langStr[189] = "Boss SYSCON has been enabled. EXPERIMENTAL! CAN DELETE YOUR SAVE-DATA ON FAIL.\nTo disable, restart the game before entering a Free-play level.";
+			
+			langStr[190] = "Bubbly Tub";
+			langStr[191] = "Steamy Jacuzzi";
+			langStr[192] = "Danger Creek";
+			langStr[193] = "Hazard Canal";
+			langStr[194] = "Flooded Fjord";
+			langStr[195] = "Wacky Whirlpool";
+			langStr[196] = "Bomb Bay";
+			langStr[197] = "Ship's Graveyard";
+			langStr[198] = "Delta P";
+			langStr[199] = "Hydraulic Shock";
+			langStr[200] = "INNER CHAOS";
+			
+			langStr[201] = "Level 1";
+			langStr[202] = "Level 2";
+			langStr[203] = "Level 3";
+			langStr[204] = "Level 4";
+			langStr[205] = "<null>";
+			
+			langStr[206] = "Level 1";
+			langStr[207] = "Level 2";
+			langStr[208] = "Level 3";
+			langStr[209] = "Level 4";
+			langStr[210] = "Level 5";
+			langStr[211] = "PERSONALIZED HELL";
+			
+			langStr[212] = "Level 1";
+			langStr[213] = "Level 2";
+			langStr[214] = "Level 3";
+			langStr[215] = "Level 4";
+			langStr[216] = "Level 5";
+			langStr[217] = "Level 6";
+			langStr[218] = "THE END";
+			
 			break;
 		}
 		case 1: // Русский Язык

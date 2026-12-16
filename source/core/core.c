@@ -77,6 +77,10 @@ bool enable_11 = false;
 bool enable_12 = false;
 bool enable_nan = false;
 
+bool enable_syscon_boss = false;
+bool boss_syscon_started = false;
+int boss_syscon_cutscene = 0;
+
 bool CanMoveBetween(int x, int y, int nx, int ny)
 {
     if(nx == x + 1 && ny == y) return !board[x][y].wall_right;
@@ -568,7 +572,7 @@ void WinCheck()
 			
 			if(enable_12) timer_seconds = 0.0f;
 			
-			if(!free_play)
+			if(!free_play && !level_select)
 			{
 				if(LEVEL==66) level_time[9] += timer_seconds;
 				else level_time[LEVEL] = timer_seconds;
@@ -842,7 +846,7 @@ void LoadLevel(int levelz)
 void LoadFPLevel()
 {
 	fp_lifes = 3;
-	if(!bad_apple_plays) StartSave();
+	if(!bad_apple_plays && !enable_syscon_boss) StartSave();
 	
     GRID_W = fp_width;
     GRID_H = fp_height;

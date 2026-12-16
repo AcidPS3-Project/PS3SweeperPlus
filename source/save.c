@@ -26,6 +26,8 @@ static sys_ppu_thread_t load_thread = 0;
 volatile int load_running = 0;
 volatile int load_result = 0;
 
+bool hide_saving = false;
+
 static struct XMBEvent {
     int drawing;
     int opened;
@@ -284,7 +286,7 @@ static void SaveThread(void *arg)
 	xmb.opened = 0;
 	xmb.closed = 1;
 	xmb.drawing = 0;
-
+	hide_saving = false;
     sysThreadExit(0);
 }
 
@@ -361,6 +363,113 @@ int StartSave(void)
 	gSave.route_weird_unlocked = route_weird_unlocked;
 	gSave.route_playstation_unlocked = route_playstation_unlocked;
 	gSave.save_seen_q = seen_q;
+	
+	if(hide_saving) SetSaveDefaults();
+
+	char debug[256];
+
+	sprintf(debug,"SAVING VALUES: level=%d current=%d global=%d route=%d\n", gSave.save_level,
+		gSave.save_current_minecoins, gSave.save_global_minecoins, gSave.save_global_route);
+	DebugLog(debug);
+	
+	saveMode = SAVE_ICON;
+	operationMode = MODE_SAVE;
+	
+    save_running = 1;
+	xmb.opened = 1;
+	xmb.closed = 0;
+	xmb.drawing = 1;
+
+    s32 ret = sysThreadCreate(&save_thread, SaveThread, NULL, 1500, 0x4000, 0, "SaveThread");
+
+    if(ret != 0)
+    {
+		sprintf(debug, "SAVE: thread creation failed (%08X)\n" ,ret);
+		DebugLog(debug);
+        save_running = 0;
+        save_thread = 0;
+        return ret;
+    }
+
+    return 0;
+}
+
+int FuckShitting(void)
+{
+    if(save_running) return -1;
+
+    gSave.save_level = 0;
+    gSave.save_current_minecoins = 0;
+    gSave.save_global_minecoins = 0;
+    gSave.save_global_route = 0;
+    gSave.save_episode = 1;
+    gSave.save_difficulty = 1;
+
+    gSave.save_fp_w = 9;
+    gSave.save_fp_h = 9;
+    gSave.save_fp_m = 10;
+    gSave.save_fp_mus = 1;
+    gSave.save_fp_bg = 0;
+
+    gSave.save_lang = 0;
+    gSave.save_setting_guarantee = 0;
+
+    gSave.save_hat = 0;
+	
+    gSave.save_shop_unlocked = false;
+    gSave.save_first_playing = true;
+    gSave.save_lifes = 3;
+	
+	for(int _t = 0; _t < MAXLVLTEST; _t++)
+	{
+		gSave.save_level_time[_t] = 99999.9f;
+	}
+	
+	gSave.save_mistakes = 0;
+	
+	gSave.save_shop_unlock_0 = false;
+	gSave.save_shop_unlock_1 = false;
+	gSave.save_shop_unlock_2 = false;
+	gSave.save_shop_unlock_3 = false;
+	gSave.save_shop_unlock_4 = false;
+	gSave.save_shop_unlock_5 = false;
+	
+	for(int i = 0; i < 8; i++)
+	{
+		gSave.sranks_ep_1[i] = -1;
+		gSave.sranks_ep_2[i] = -1;
+		gSave.sranks_ep_3[i] = -1;
+		gSave.sranks_ep_4[i] = -1;
+	}
+	
+	gSave.route_touhou_unlocked = false;
+	
+	gSave.save_seen_nine = false;
+	gSave.save_seen_fnine = false;
+	gSave.save_seen_ten = false;
+	gSave.save_seen_nten = false;
+	gSave.save_seen_eleven = false;
+	gSave.save_seen_meleven = false;
+	gSave.save_seen_twelve = false;
+	gSave.save_seen_nan = false;
+	
+	gSave.slegacy_9_time = false;
+
+	gSave.ep2_unlock = false;
+	gSave.ep3_unlock = false;
+	gSave.ep4_unlock = false;
+	gSave.ep5_unlock = false;
+	gSave.ep6_unlock = false;
+	gSave.ep7_unlock = false;
+	
+	gSave.save_seen_ktwelve = false;
+	gSave.smaster_mode = false;
+	gSave.SENSITIVITY = 4;
+	gSave.saved_route = 0;
+	gSave.save_draw_grid_outlines = 0;
+	gSave.route_weird_unlocked = false;
+	gSave.route_playstation_unlocked = false;
+	gSave.save_seen_q = false;
 
 	char debug[256];
 
@@ -524,4 +633,10 @@ int StartLoad(void)
     }
 
     return 0;
+}
+
+void RemoveSaveData()
+{
+	hide_saving = true;
+	FuckShitting();
 }
