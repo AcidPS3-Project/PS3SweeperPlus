@@ -67,6 +67,8 @@ int max_route = 4;
 float ship_speed = 0.75f;
 
 int LEVEL_BKP = 0;
+int EPISODE_BKP = 0;
+int DIFFICULTY_BKP = 0;
 int ready_to_click = 0;
 
 bool HELL = false;
@@ -436,6 +438,13 @@ void GoBackToTitle()
 	ze_y = 0.0f;
 	adventure_select = 0;
 	
+	if(level_select)
+	{
+		DIFFICULTY = DIFFICULTY_BKP;
+		EPISODE = EPISODE_BKP;
+		LEVEL = LEVEL_BKP;
+	}
+	
 	if(!bad_apple) StartSave();
 	
 	bad_apple = 0;
@@ -582,6 +591,9 @@ int main(int argc, const char* argv[])
 	}
 	
 	RSX_SetChaosIntensity(0.02f);
+	
+	// CONTAINS EPILEPSY!!!
+	msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON, langStr[223], EmptyDialogCallback, NULL, NULL);
 
     while(1)
     {
@@ -833,6 +845,7 @@ int main(int argc, const char* argv[])
 								ready_to_click = 1;
 								
 								RSX_SetCRTEnabled(0);
+								RSX_SetChaosEnabled(0);
 							}
 							
 							menu_x = lerp(menu_x, -262 * menu_pos, 0.1f);
@@ -1045,6 +1058,14 @@ int main(int argc, const char* argv[])
 											ship_x = 120.0f+(64*LEVEL);
 											StopAudio();
 											
+											DIFFICULTY_BKP = DIFFICULTY;
+											EPISODE_BKP = EPISODE;
+											LEVEL_BKP = LEVEL;
+											
+											DIFFICULTY = DIFFICULTYl;
+											EPISODE = EPISODEl;
+											LEVEL = LEVELl;
+											
 											FadeInOut(&currentScreen, MAP);
 											PlaySFX(&sfx_gamestart);
 											ship_a = true;
@@ -1052,23 +1073,50 @@ int main(int argc, const char* argv[])
 										
 										if(control_up && !old_control_up)
 										{
-											LEVEL--;
-											if (LEVEL<0) LEVEL = 0;
+											LEVELl--;
+											if(LEVELl<0) LEVELl = 0;
 										}
 										if(control_down && !old_control_down)
 										{
-											LEVEL++;
-											if(LEVEL>12) LEVEL = 12;
+											LEVELl++;
+											if(EPISODEl<4 && LEVELl>EPISODEl+7) LEVELl = EPISODEl+7;
+											else if(EPISODEl==4 && LEVELl>3) LEVELl = 3;
+											else if(EPISODEl==5 && LEVELl>4) LEVELl = 4;
+											else if(EPISODEl==6 && LEVELl>5) LEVELl = 5;
+											else if(EPISODEl==7 && LEVELl>6) LEVELl = 6;
 										}
 										if(control_left && !old_control_left)
 										{
-											EPISODE--;
-											if (EPISODE<1) EPISODE = 1;
+											EPISODEl--;
+											if(EPISODEl<1) EPISODEl = 1;
+											
+											if(EPISODEl<4 && LEVELl>EPISODEl+7) LEVELl = EPISODEl+7;
+											else if(EPISODEl==4 && LEVELl>3) LEVELl = 3;
+											else if(EPISODEl==5 && LEVELl>4) LEVELl = 4;
+											else if(EPISODEl==6 && LEVELl>5) LEVELl = 5;
+											else if(EPISODEl==7 && LEVELl>6) LEVELl = 6;
 										}
 										if(control_right && !old_control_right)
 										{
-											EPISODE++;
-											if (EPISODE>7) EPISODE = 7;
+											EPISODEl++;
+											if(EPISODEl>7) EPISODEl = 7;
+											
+											if(EPISODEl<4 && LEVELl>EPISODEl+7) LEVELl = EPISODEl+7;
+											else if(EPISODEl==4 && LEVELl>3) LEVELl = 3;
+											else if(EPISODEl==5 && LEVELl>4) LEVELl = 4;
+											else if(EPISODEl==6 && LEVELl>5) LEVELl = 5;
+											else if(EPISODEl==7 && LEVELl>6) LEVELl = 6;
+										}
+										
+										if(paddata.BTN_L1 && !oldpad.BTN_L1)
+										{
+											DIFFICULTYl--;
+											if(DIFFICULTYl<0) DIFFICULTYl = 0;
+										}
+										if(paddata.BTN_R1 && !oldpad.BTN_R1)
+										{
+											DIFFICULTYl++;
+											if(DIFFICULTYl>3) DIFFICULTYl = 3;
 										}
 										
 										if(paddata.BTN_CIRCLE && !oldpad.BTN_CIRCLE)
@@ -1414,7 +1462,14 @@ int main(int argc, const char* argv[])
 										else if(LEVEL==3) lvl_slct_bgm = 164;
 										else if(LEVEL==4) lvl_slct_bgm = 168;
 										else if(LEVEL==5) lvl_slct_bgm = 9;
-										else if(LEVEL==6) lvl_slct_bgm = 172;
+										else if(LEVEL==6)
+										{
+											lvl_slct_bgm = 172;
+											RSX_SetChaosIntensity(0.02f);
+											RSX_SetChaosEnabled(1);
+											msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+												langStr[189], EmptyDialogCallback, NULL, NULL);
+										}
 										else StopAudio();
 										break;
 									}
@@ -1730,10 +1785,17 @@ int main(int argc, const char* argv[])
 								test_zero = true;
 								local_mistakes = 0;
 								fp_lifes = 3;
+								LIFESl = 3;
+								RSX_SetChaosEnabled(0);
+								RSX_SetChaosIntensity(0.05f);
 								
 								xii_phase2 = false;
 								
-								if(master_mode) fp_lifes=1;
+								if(master_mode)
+								{
+									fp_lifes=1;
+									LIFESl=1;
+								}
 								
 								cursor_x = (876-40)/2;
 								cursor_y = (560-22)/2;
@@ -1757,7 +1819,7 @@ int main(int argc, const char* argv[])
 									if(paddata.BTN_SELECT && !oldpad.BTN_SELECT)
 									{
 										ready_to_click = 0;
-										saved_route = global_route;
+										if(!level_select) saved_route = global_route;
 										GoBackToTitle();
 									}
 									if(!paddata.BTN_START && oldpad.BTN_START)
@@ -1768,7 +1830,7 @@ int main(int argc, const char* argv[])
 								}
 								else if(gamewin)
 								{
-									if(paddata.BTN_SELECT && !oldpad.BTN_SELECT)
+									if(paddata.BTN_SELECT && !oldpad.BTN_SELECT && !level_select)
 									{
 										ready_to_click = 0;
 										saved_route = global_route;
@@ -2091,8 +2153,12 @@ int main(int argc, const char* argv[])
 												
 												if(!bonked && !nine_mines_intro)
 												{
-													if (board[cursorX][cursorY].revealed) Chord(cursorX, cursorY);
-														else Reveal(cursorX, cursorY);
+													if(board[cursorX][cursorY].revealed) Chord(cursorX, cursorY); else Reveal(cursorX, cursorY);
+													if(enable_syscon_boss)
+													{
+														float percentage = BoardCompletion();
+														RSX_SetChaosIntensity(0.05f+(percentage/4.0f));
+													}
 												}
 												
 												if(free_play && !HELL && FIRST_CLICK)
@@ -2314,7 +2380,7 @@ int main(int argc, const char* argv[])
 										DebugLog("TIME OVER\n");
 										if(global_route!=3)
 										{
-											if(free_play) fp_lifes=0; else LIFES=0;
+											if(free_play) fp_lifes=0; else if(level_select) LIFESl=0; else LIFES=0;
 											game_lost();
 										}
 										else WinCheck();
@@ -2360,7 +2426,7 @@ int main(int argc, const char* argv[])
 												boss10_list[i].speed = 0;
 												boss10_list[i].vsp = 0;
 												boss10_list[i].hsp = 0;
-												if(free_play) fp_lifes=0; else LIFES=0;
+												if(free_play) fp_lifes=0; else if(level_select) LIFESl=0; else LIFES=0;
 												game_lost();
 											}
 											else boss10_list[i].time--;
@@ -2369,7 +2435,7 @@ int main(int argc, const char* argv[])
 										if(global_route==1 && tnt_alpha >= 249.0f && tnt_alpha < 255.0f)
 										{
 											tnt_alpha = 255.0f;
-											if(free_play) fp_lifes=0; else LIFES=0;
+											if(free_play) fp_lifes=0; else if(level_select) LIFESl=0; else LIFES=0;
 											game_lost();
 										}
 									}
@@ -2396,7 +2462,7 @@ int main(int argc, const char* argv[])
 								{
 									if(!gamelose && corruption>49.9f)
 									{
-										if(free_play) fp_lifes=0; else LIFES=0;
+										if(free_play) fp_lifes=0; else if(level_select) LIFESl=0; else LIFES=0;
 										game_lost();
 									}
 									bossnan_update(i);
@@ -2415,18 +2481,19 @@ int main(int argc, const char* argv[])
 									
 									bool enable_bosses = enable_9 || enable_10 || enable_11 || enable_12 || enable_nan;
 									
-									if(free_play && !enable_bosses) fp_lifes--;
+									local_mistakes++;
+									if(level_select && !enable_bosses) LIFESl--;
+									else if(free_play && !enable_bosses) fp_lifes--;
 									else
 									{
 										mistakes++;
-										local_mistakes++;
 										if(!enable_bosses) LIFES--;
 									}
 									
 									CalculateNumbers();
 									SpawnProjectile(offset_x+(cursorX*RENDER_SIZE), offset_y+(cursorY*RENDER_SIZE), 0, 0, 0, 1.0f);
 									if(enable_syscon_boss) shutdown_ps3();
-									if((fp_lifes < 1 && free_play) || (!free_play && LIFES < 1))
+									if((level_select && LIFESl < 1) || (fp_lifes < 1 && free_play) || (!free_play && LIFES < 1))
 									{
 										if(!free_play && DIFFICULTY==0 && LEVEL==0 && master_mode) CollectAchievement(15);
 										disable_control = 1;

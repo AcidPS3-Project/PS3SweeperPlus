@@ -954,7 +954,7 @@ void drawScene()
 				if(LEVEL>0)
 				{
 					DrawButton(ze_x+ui_x, ze_y+354, PAD_TRIANGLE, 0);
-					DrawFString(0, ze_x+ui_x+36, ze_y+354, 0xffffffff, 0, 32, "%s   (%d-%d)", langStr[15], EPISODE, LEVEL+1);
+					DrawFString(0, ze_x+ui_x+36, ze_y+354, 0xffffffff, 0, 32, "%s   (%d-%d %s)", langStr[15], EPISODE, LEVEL+1, langStr[DIFFICULTY+219]);
 				}
 				
 				DrawFString(0, ze_x+ui_x, ze_y+386, 0xffffffff, 0, 32, "%s", menu_title[menu_pos]);
@@ -1078,8 +1078,8 @@ void drawScene()
 				// DrawFString(0, ui_x+36, ze_y+418-zcs_y, 0xffffffff, 0, 32, langStr[188]);
 				
 				DrawFString(0, ze_x+zls_x, ze_y+4, 0xffffffff, 0, 32, "%s (W.I.P.)", langStr[187]);
-				DrawFString(0, ze_x+zls_x+300, ze_y+300, 0xffffffff, 0, 32, "UP/DOWN - LEVEL\nLEFT/RIGHT - EPISODE");
-				DrawFString(0, ze_x+zls_x+300, ze_y+366, 0xffffffff, 0, 32, "%d-%d", EPISODE, (LEVEL+1));
+				DrawFString(0, ze_x+zls_x+280, ze_y+240, 0xffffffff, 0, 32, "UP/DOWN - LEVEL\nLEFT/RIGHT - EPISODE\nL1/R1 - EPISODE");
+				DrawFString(0, ze_x+zls_x+280, ze_y+340, 0xffffffff, 0, 32, "%d-%d (%s)", EPISODEl, (LEVELl+1), langStr[DIFFICULTYl+219]);
 				
 				int testpp = 24;
 				if(master_modeS) testpp = 0;

@@ -147,5 +147,6 @@ extern int the_hat;
 float level_time[MAXLVLTEST];
 
 int calculate_rank(float time);
+float BoardCompletion();
 
 #endif

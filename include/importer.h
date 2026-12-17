@@ -127,10 +127,14 @@ extern bool has_custom_win;
 
 extern int EPISODE;
 extern int EPISODEs;
+extern int EPISODEl;
 extern int LEVEL;
+extern int LEVELl;
 extern int DIFFICULTY;
 extern int DIFFICULTYs;
+extern int DIFFICULTYl;
 extern int LIFES;
+extern int LIFESl;
 
 extern int the_bg;
 

@@ -497,6 +497,30 @@ int calculate_score()
 	return score;
 }
 
+float BoardCompletion()
+{
+	revealed_total = 0;
+	valid_total = 0;
+	int wx, wy;
+
+	for (wx = 0; wx < GRID_W; wx++)
+	{
+		for (wy = 0; wy < GRID_H; wy++)
+		{
+			if(board[wx][wy].active && !board[wx][wy].mine)
+			{
+				valid_total++;
+				if(board[wx][wy].revealed) revealed_total++;
+			}
+		}
+	}
+	
+	float completion = revealed_total / (float)valid_total;
+	DebugLog("COMPLETED BOARD: %.2f\%\n", completion);
+	
+	return completion;
+}
+
 void WinCheck()
 {
 	revealed_total = 0;
@@ -582,7 +606,7 @@ void WinCheck()
 	}
 	else if(enable_9)
 	{
-		if(free_play) fp_lifes=0; else LIFES=0;
+		if(free_play) fp_lifes=0; else if(level_select) LIFESl=0; else LIFES=0;
 		game_lost();
 	}
 }

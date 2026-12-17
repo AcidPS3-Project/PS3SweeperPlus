@@ -150,10 +150,14 @@ void SetupLogoFlags()
 
 int EPISODE = 1;
 int EPISODEs = 1; //for showing off
+int EPISODEl = 1; //for showing off
 int LEVEL = 0;
+int LEVELl = 0; //for showing off
 int DIFFICULTY = 1;
 int DIFFICULTYs = 1; //for showing off
+int DIFFICULTYl = 1; //for showing off
 int LIFES = 3;
+int LIFESl = 3;
 
 int the_bg = 0;
 

@@ -227,7 +227,7 @@ void LangInit()
 			langStr[187] = "Level select";
 			langStr[188] = "Enter shop";
 			
-			langStr[189] = "Boss SYSCON has been enabled. EXPERIMENTAL! CAN DELETE YOUR SAVE-DATA ON FAIL.\nTo disable, restart the game before entering a Free-play level.";
+			langStr[189] = "Boss SYSCON has been enabled. EXPERIMENTAL! CAN DELETE YOUR SAVE-DATA ON FAIL.\nTo disable, restart the game before entering the level.";
 			
 			langStr[190] = "Bubbly Tub";
 			langStr[191] = "Steamy Jacuzzi";
@@ -261,6 +261,13 @@ void LangInit()
 			langStr[216] = "Level 5";
 			langStr[217] = "Level 6";
 			langStr[218] = "THE END";
+			
+			langStr[219] = "Beginner";
+			langStr[220] = "Novice";
+			langStr[221] = "Veteran";
+			langStr[222] = "Expert";
+			
+			langStr[223] = "Warning! This game contains bright, flashing lights and/or imagery that may cause discomfort and/or seizures for those with photosensitive epilepsy.\nViewer discretion is advised.";
 			
 			break;
 		}
