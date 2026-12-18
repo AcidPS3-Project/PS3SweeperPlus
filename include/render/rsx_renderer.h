@@ -48,7 +48,6 @@ int RSX_CreateSpriteBuffers(void);
 void RSX_SetupViewport(void);
 void RSX_SetRenderTarget(rsxBuffer *buffer);
 void RSX_ClearScreen(void);
-int RSX_UploadSpritesheets(void);
 void RSX_BeginFrame(void);
 
 void RSX_DrawSprite2D(int texture_id, float x, float y, float width, float height, float u, float v, float uv_width, float uv_height, u32 color);

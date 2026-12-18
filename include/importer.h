@@ -274,6 +274,6 @@ void DebugLog(const char *format, ...);
 int LoadImageA(const char *path, pngData *texture);
 void shutdown_ps3();
 
-extern  bool debug_mode;
+extern bool debug_mode;
 
 #endif

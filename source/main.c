@@ -562,7 +562,6 @@ int main(int argc, const char* argv[])
 	ioPadInit(7);
 	
 	Load_PNG();
-    //RSX_UploadSpritesheets();
 	Text_Init();
 	LogMem("after assets");
 	
