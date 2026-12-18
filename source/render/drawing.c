@@ -11,6 +11,38 @@
 #include "rsx_renderer.h"
 #include "camera/ps_eye.h"
 
+#include <stdint.h>
+#include <ppu-lv2.h>
+
+typedef struct
+{
+    uint32_t total_user_memory;
+    uint32_t available_user_memory;
+} sys_memory_info_t;
+
+static inline int sys_memory_get_user_memory_size(sys_memory_info_t *mem_info)
+{
+    lv2syscall1(352, (uint64_t)mem_info);
+    return_to_user_prog(s32);
+}
+
+void draw_ram_overlay(float x, float y)
+{
+    sys_memory_info_t mem_info;
+    char ram_text[64];
+
+    if (sys_memory_get_user_memory_size(&mem_info) == 0)
+	{
+        struct mallinfo mi = mallinfo();
+        uint32_t total_free = mem_info.available_user_memory + (uint32_t)mi.fordblks;
+
+        snprintf(ram_text, sizeof(ram_text), "Free RAM: %.2f MB / %.2f MB", total_free / (1024.0f * 1024.0f), mem_info.total_user_memory / (1024.0f * 1024.0f));
+    }
+	else snprintf(ram_text, sizeof(ram_text), "Free RAM: ERR");
+	
+    DrawFString(0, x , y, 0xffffffff, 0, 32, ram_text);
+}
+
 int end_time = 0;
 
 BossTriangle boss_triangles[3] =
@@ -1855,10 +1887,19 @@ void drawScene()
 				DrawSprite(25, 0, 30, -22, 776, 582, 1440, 1080, -6, 0xFFFFFFFF);
 				DrawSprite(global_route_tex, 178+anim1, capt_x, capt_y, 32, 32, 16, 16, 3, color);
 				
+				if(diag_char!=0)
+				{
+					DrawSprite(26, diag_fit, diag_x, diag_y, 192, 256, 192, 256, -3, 0xFFFFFFFF);
+					if(diag_char==1) DrawSprite(26, 0, diag_x, diag_y, 192, 256, 192, 256, -4, 0xFFFFFFFF);
+					DrawSprite(26, diag_capt, diag_x, diag_y, 192, 256, 192, 256, -5, 0xFFFFFFFF);
+				}
+				
 				DrawRectangle2D(-40, -22, 70, 582, 0x000000ff, -7);
 				DrawRectangle2D(806, -22, 70, 582, 0x000000ff, -7);
 				
 				DrawFString(0, 480, 20, 0xffffffff, 0, 32, "PS3Sweeper+");
+				
+				DrawFString(0, 480, 60, 0xffffffff, 0, 32, "%d %d %d %d", diag_fit, diag_capt, capt_x, capt_y);
 				break;
 			}
 			default: break;
@@ -1904,6 +1945,8 @@ void drawScene()
 			RSX_SetBlendMode(0);
 		}
 	}
+	
+	if(debug_mode) draw_ram_overlay(0, 0);
 }
 
 void MyDrawFormatString(float x, float y, const char* format, ...)
@@ -2067,7 +2110,7 @@ void UpdateProjectiles(float dt)
 			p->x += p->vx * dt * 20*t;
 			p->y += p->vy * dt * 20*t;
 		}
-		else if(p->type == 2) p->y -= dt*20*4;
+		else if(p->type == 2) p->y -= dt*20*8;
 		else
 		{
 			p->x += p->vx * dt;

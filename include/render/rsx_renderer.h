@@ -101,4 +101,6 @@ void RSX_SetChaosIntensity(float t);
 int  RSX_GetChaosEnabled(void);
 void RSX_ChaosTick(void);
 
+void LoadAndUploadSheet(const void *bin, u32 bin_size, int index);
+
 #endif

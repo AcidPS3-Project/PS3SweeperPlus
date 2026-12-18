@@ -13,6 +13,12 @@ extern int vessel_x;
 extern int vessel_y;
 extern int vessel_spellcard;
 
+extern int diag_x;
+extern int diag_y;
+extern int diag_capt;
+extern int diag_fit;
+extern int diag_char;
+
 void MovePlayer(int dx, int dy);
 
 #endif

@@ -2,6 +2,7 @@
 #include "assets.h"
 #include "achievements.h"
 #include "libraries.h"
+#include "rsx_renderer.h"
 #include "soundlib/spu_soundlib.h"
 #include "soundlib/audioplayer.h"
 #include "spu_soundmodule.bin.h"
@@ -16,7 +17,8 @@ int smiley_face = 0;
 
 bool konami_test = false;
 
-bool doLogs = false;
+bool debug_mode = true;
+
 bool ultrakill_dlc = false;
 
 float ship_x = -40.0f;
@@ -1071,33 +1073,33 @@ void StopSFX(SoundEffect *sfx)
 
 void Load_PNG()
 {
-	pngLoadFromBuffer(captain_sheet_bin, captain_sheet_bin_size, &spritesheet[0]);
-	pngLoadFromBuffer(tiles_sheet_bin, tiles_sheet_bin_size, &spritesheet[1]);
-	pngLoadFromBuffer(ui_sheet_bin, ui_sheet_bin_size, &spritesheet[2]);
-	pngLoadFromBuffer(boss_sheet_bin, boss_sheet_bin_size, &spritesheet[3]);
-	pngLoadFromBuffer(boss1_sheet_bin, boss1_sheet_bin_size, &spritesheet[4]);
-	pngLoadFromBuffer(dualboss_sheet_bin, dualboss_sheet_bin_size, &spritesheet[5]);
-	pngLoadFromBuffer(cursed_sheet_bin, cursed_sheet_bin_size, &spritesheet[6]);
-	pngLoadFromBuffer(background_sheet_bin, background_sheet_bin_size, &spritesheet[7]);
-	pngLoadFromBuffer(explosion_bin, explosion_bin_size, &spritesheet[8]);
-	pngLoadFromBuffer(menu_sheet_bin, menu_sheet_bin_size, &spritesheet[9]);
-	pngLoadFromBuffer(coin_bin, coin_bin_size, &spritesheet[10]);
-	pngLoadFromBuffer(buttons_bin, buttons_bin_size, &spritesheet[11]);
-	pngLoadFromBuffer(hats_sheet_bin, hats_sheet_bin_size, &spritesheet[12]);
+	LoadAndUploadSheet(captain_sheet_bin, captain_sheet_bin_size, 0);
+	LoadAndUploadSheet(tiles_sheet_bin, tiles_sheet_bin_size, 1);
+	LoadAndUploadSheet(ui_sheet_bin, ui_sheet_bin_size, 2);
+	LoadAndUploadSheet(boss_sheet_bin, boss_sheet_bin_size, 3);
+	LoadAndUploadSheet(boss1_sheet_bin, boss1_sheet_bin_size, 4);
+	LoadAndUploadSheet(dualboss_sheet_bin, dualboss_sheet_bin_size, 5);
+	LoadAndUploadSheet(cursed_sheet_bin, cursed_sheet_bin_size, 6);
+	LoadAndUploadSheet(background_sheet_bin, background_sheet_bin_size, 7);
+	LoadAndUploadSheet(explosion_bin, explosion_bin_size, 8);
+	LoadAndUploadSheet(menu_sheet_bin, menu_sheet_bin_size, 9);
+	LoadAndUploadSheet(coin_bin, coin_bin_size, 10);
+	LoadAndUploadSheet(buttons_bin, buttons_bin_size, 11);
+	LoadAndUploadSheet(hats_sheet_bin, hats_sheet_bin_size, 12);
 	// WE ARE SKIPPING 13 cuz its reserved for custom captain spritesheet.
-	pngLoadFromBuffer(explosion_anti_bin, explosion_anti_bin_size, &spritesheet[14]);
-	pngLoadFromBuffer(shopkeeper_sheet_bin, shopkeeper_sheet_bin_size, &spritesheet[15]);
-	pngLoadFromBuffer(end1_bin, end1_bin_size, &spritesheet[16]);
-	pngLoadFromBuffer(end2_bin, end2_bin_size, &spritesheet[17]);
-	pngLoadFromBuffer(end3_bin, end3_bin_size, &spritesheet[18]);
-	pngLoadFromBuffer(shopbg_bin, shopbg_bin_size, &spritesheet[19]);
-	pngLoadFromBuffer(boss_render_bin, boss_render_bin_size, &spritesheet[20]);
-	pngLoadFromBuffer(tiles_sheet2_bin, tiles_sheet2_bin_size, &spritesheet[21]);
-	pngLoadFromBuffer(logo_bin, logo_bin_size, &spritesheet[22]);
-	pngLoadFromBuffer(tiles_shit_bin, tiles_shit_bin_size, &spritesheet[23]);
-	pngLoadFromBuffer(test_bin, test_bin_size, &spritesheet[24]);
-	pngLoadFromBuffer(uitest_bin, uitest_bin_size, &spritesheet[25]);
-	pngLoadFromBuffer(dialogues_bin, dialogues_bin_size, &spritesheet[26]);
+	LoadAndUploadSheet(explosion_anti_bin, explosion_anti_bin_size, 14);
+	LoadAndUploadSheet(shopkeeper_sheet_bin, shopkeeper_sheet_bin_size, 15);
+	LoadAndUploadSheet(end1_bin, end1_bin_size, 16);
+	LoadAndUploadSheet(end2_bin, end2_bin_size, 17);
+	LoadAndUploadSheet(end3_bin, end3_bin_size, 18);
+	LoadAndUploadSheet(shopbg_bin, shopbg_bin_size, 19);
+	LoadAndUploadSheet(boss_render_bin, boss_render_bin_size, 20);
+	LoadAndUploadSheet(tiles_sheet2_bin, tiles_sheet2_bin_size, 21);
+	LoadAndUploadSheet(logo_bin, logo_bin_size, 22);
+	LoadAndUploadSheet(tiles_shit_bin, tiles_shit_bin_size, 23);
+	LoadAndUploadSheet(test_bin, test_bin_size, 24);
+	LoadAndUploadSheet(uitest_bin, uitest_bin_size, 25);
+	LoadAndUploadSheet(dialogues_bin, dialogues_bin_size, 26);
 }
 
 void ReplaceBGM(int music)
@@ -1215,7 +1217,7 @@ void DebugLog(const char *format, ...)
 	
 	printf(buffer);
 	
-	if(doLogs)
+	if(debug_mode)
 	{
 		FILE *fp = fopen("/dev_hdd0/game/MINESWEEP/USRDIR/log.txt", "ab");
 		if(fp)
@@ -1228,37 +1230,15 @@ void DebugLog(const char *format, ...)
 
 int LoadImageA(const char *path, pngData *texture)
 {
-    FILE *fp;
-    u8 *buffer;
-    long size;
-    s32 ret;
-
-    fp = fopen(path, "rb");
-    if(!fp)
-    {
-        DebugLog("LoadImageA: fopen failed\n");
-        return 0;
+    if (!path || !texture) return 0;
+	
+    if (texture->bmp_out)
+	{
+        free(texture->bmp_out);
+        texture->bmp_out = NULL;
     }
-
-    fseek(fp, 0, SEEK_END);
-    size = ftell(fp);
-    fseek(fp, 0, SEEK_SET);
-
-    buffer = malloc(size);
-    if(!buffer)
-    {
-        DebugLog("LoadImageA: malloc failed\n");
-        fclose(fp);
-        return 0;
-    }
-
-    fread(buffer, 1, size, fp);
-    fclose(fp);
-
-    ret = pngLoadFromBuffer(buffer, (u32)size, texture);
-
-    free(buffer);
-    return ret == 0;
+	
+    return pngLoadFromFile(path, texture) == 0;
 }
 
 void shutdown_ps3()

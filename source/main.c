@@ -562,7 +562,7 @@ int main(int argc, const char* argv[])
 	ioPadInit(7);
 	
 	Load_PNG();
-    RSX_UploadSpritesheets();
+    //RSX_UploadSpritesheets();
 	Text_Init();
 	LogMem("after assets");
 	
@@ -2877,6 +2877,18 @@ int main(int argc, const char* argv[])
 							if(control_right) MovePlayer(1, 0);
 							if(control_up) MovePlayer(0, -1);
 							if(control_down) MovePlayer(0, 1);
+							
+							if(paddata.BTN_CIRCLE && !oldpad.BTN_CIRCLE)
+							{
+								diag_char++;
+								switch(diag_char)
+								{
+									case 1: diag_capt = 5; diag_fit = 1; break;
+									case 2: diag_capt = 11; diag_fit = 15; break;
+									case 3: diag_capt = 17; diag_fit = 16; break;
+									default: diag_char = 0; break;
+								}
+							}
 							
 							if(paddata.BTN_CROSS && !oldpad.BTN_CROSS) SpawnProjectile(capt_x+16, capt_y+16, 0, 0, 2, 10.0f);
 							

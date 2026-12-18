@@ -533,7 +533,11 @@ int RSX_UploadSpritesheets(void)
         pngData *sheet = &spritesheet[i];
 
         // Skip unused or unloaded slots.
-        if (!sheet->bmp_out || !sheet->width || !sheet->height) continue;
+        if (!sheet->bmp_out || !sheet->width || !sheet->height)
+		{
+			DebugLog("RSX: skipping sheet %d\n", i);
+			continue;
+		}
         row_size = sheet->width * sizeof(u32);
 
         pixels = malloc(row_size * sheet->height);
@@ -579,6 +583,28 @@ int RSX_UploadSpritesheets(void)
 
     DebugLog("RSX: uploaded %d spritesheets\n", loaded);
     return loaded;
+}
+
+void LoadAndUploadSheet(const void *bin, u32 bin_size, int index)
+{
+    pngData *sheet = &spritesheet[index];
+    if (pngLoadFromBuffer(bin, bin_size, sheet) != 0 || !sheet->bmp_out) return;
+
+    u32 row_size = sheet->width * sizeof(u32);
+    u32 *pixels = malloc(row_size * sheet->height);
+    if (pixels)
+	{
+        for (u32 y = 0; y < sheet->height; y++)
+		{
+            memcpy((u8 *)pixels + y * row_size, (u8 *)sheet->bmp_out + y * sheet->pitch, row_size);
+        }
+        RSX_LoadTexture(index, pixels, (u16)sheet->width, (u16)sheet->height);
+        free(pixels);
+    }
+
+    // Always free the decoded PNG buffer right away
+    free(sheet->bmp_out);
+    sheet->bmp_out = NULL;
 }
 
 int RSX_LoadTexture(int id, const u32 *pixels, u16 width, u16 height)
